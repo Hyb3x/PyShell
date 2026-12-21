@@ -13,3 +13,7 @@ A Python-based interactive shell currently in **beta**. Expect active changes, e
    ```bash
    git clone [https://github.com/Hyb3x/PyShell.git](https://github.com/Hyb3x/PyShell.git)
    cd your-repo-name
+   ```
+2. Run `python main.py`
+
+3. (optional) create a alias directing it to run 'python Path/to/PyShell/main.py'
