@@ -1,4 +1,4 @@
-import calendar
+from calendar import month
 from datetime import datetime
 from pathlib import Path
 
@@ -56,7 +56,8 @@ def main():
 			case "exit": break
 			case "help": print(HELP_TEXT)
 			case "date": print(datetime.now().strftime("%a %b %d %H:%M:%S %Z %Y").strip())
-			case "cal": print(calendar.month(datetime.now().year, datetime.now().month))
+			case "cal": print(month(datetime.now().year, datetime.now().month))
+			case "editor": print(shell_commands.editor(cwd, option))
 			case _: print("Invalid command. Please try again.")
 	print("bye bye")
 

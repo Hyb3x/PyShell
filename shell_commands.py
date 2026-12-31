@@ -6,6 +6,7 @@ from subprocess import run
 from colorama import init
 
 import functions
+from text_editor import execute_text_editor
 
 
 def ls(path: Path, flag: str | None) -> str:
@@ -20,7 +21,7 @@ def ls(path: Path, flag: str | None) -> str:
 		stripped_flags = flag.strip("-")
 		valid_flags = {"a", "r"}
 
-		if functions.ReturnIfFlagIsInvalid(valid_flags, stripped_flags):
+		if functions.is_flag_valid(valid_flags, stripped_flags):
 			return f"flag '{flag}' invalid"
 
 		show_hidden = "a" in stripped_flags
@@ -31,14 +32,14 @@ def ls(path: Path, flag: str | None) -> str:
 
 	for item in sorted(path.iterdir(), reverse=is_reversed):
 		# checks for hiddens
-		if functions.CheckForHiddenFilesOrDirectories(show_hidden, item.name):
+		if functions.is_hidden(show_hidden, item.name):
 			continue
 
 		# checks for dirs and files
 		if item.is_dir():
-			file_tree_2D_view += functions.ReturnFileOrDirectoryStringFromNameForTree(item.name, True)
+			file_tree_2D_view += functions.file_or_directory_strings(item.name, True)
 			continue
-		file_tree_2D_view += functions.ReturnFileOrDirectoryStringFromNameForTree(item.name)
+		file_tree_2D_view += functions.file_or_directory_strings(item.name)
 
 	# returns the entire file tree
 	return file_tree_2D_view
@@ -68,8 +69,8 @@ def cd(path: Path, string_of_target_path: str|None) -> Path:
 
 def touch(path: Path, file_name: str|None) -> str:
 	"""creates files at current directory, returns a string as a error or a finnished message"""
-	if not functions.IsNameValidCheck(file_name, "file")[0]:
-		return functions.IsNameValidCheck(file_name, "file")[1]
+	if not functions.is_name_valid(file_name, "file")[0]:
+		return functions.is_name_valid(file_name, "file")[1]
 	else:
 		file = Path(path / str(file_name))
 		try:
@@ -82,8 +83,8 @@ def touch(path: Path, file_name: str|None) -> str:
 def mkdir(path: Path, directory_name: str|None) -> str:
 	"""creates a directory at current directory, returns a string as a error or a finnished message"""
 
-	if not functions.IsNameValidCheck(directory_name, "directory"):
-		return functions.IsNameValidCheck(directory_name, "directory")[1]
+	if not functions.is_name_valid(directory_name, "directory"):
+		return functions.is_name_valid(directory_name, "directory")[1]
 	else:
 		directory = Path(path / str(directory_name))
 		try:
@@ -123,7 +124,7 @@ def rmdir(path: Path, directory_name: str|None) -> str:
 		return f"Directory {directory_name} removed from {path}."
 
 def echo(path: Path, option: str|None) -> str:
-	is_piped_, text, location = functions.IsLocationTextLocation(option)
+	is_piped_, text, location = functions.is_location_text_location(option)
 
 	if not is_piped_:
 		return text
@@ -141,7 +142,7 @@ def cat(path: Path, file_name: str|None) -> str:
 	try:
 		with open(path / Path(file_name), "r", encoding="utf-8") as file:
 			for line, text in enumerate(file, start=1):
-				data.append(f"\n{functions.ReturnsFormattedCenteredNumber(line)}│{text.strip()}")
+				data.append(f"\n{functions.format_centered_line_numbers(line)}│{text.strip()}")
 
 		for line in data[1::]:
 			text_of_data = text_of_data + line
@@ -153,6 +154,27 @@ def cat(path: Path, file_name: str|None) -> str:
 		return f"file '{file_name}' does not exist."
 	except PermissionError:
 		return f"file '{file_name}' is not accecible by user."
+
+def editor(cwd: Path, file_name: str|None) -> str | None:
+	valid, message = functions.is_name_valid(file_name, "file")
+	if not valid:
+		return message
+
+	absolute_path = cwd / str(file_name)
+
+	try:
+		with open(absolute_path, "r", encoding="utf-8") as file:
+			content = file.read()
+	except FileNotFoundError:
+		return f"file '{file_name}' does not exist."
+	except PermissionError:
+		return f"file '{file_name}' is not accecible by user."
+	except IsADirectoryError:
+		return f"'{file_name}' is a directory, not a file."
+
+	execute_text_editor(absolute_path, content)
+	return None
+
 
 def pwd(path: Path):
 	return path

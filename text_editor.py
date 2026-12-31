@@ -1,5 +1,8 @@
 import tkinter as tk
 from math import floor
+from pathlib import Path
+
+from functions import write_file_data
 
 COLORS: dict[str, str] = {
 	"crust": "#11111b",
@@ -18,33 +21,62 @@ def return_hight_and_length_as_text(multiplier: float = 1) -> str:
 	window_hight = floor(1080 * multiplier)
 	return f"{window_length}x{window_hight}"
 
-def execute_text_editor() -> None:
-	def save_and_quit() -> None:
-		data = text_box.get(1.0, 'end')
-		window.quit()
+def execute_text_editor(file_path: Path, file_contents: str) -> None:
+	def save_and_quit():
+		current_data = text_box.get(1.0, "end-1c")
+		write_file_data(file_path, current_data)
+		window.destroy()
 
+	def paste_clipboard():
+		try:
+			clipboard_text = window.clipboard_get()
+		except tk.TclError:
+			return
+		text_box.insert(tk.INSERT, clipboard_text)
+		text_box.focus_set()
 
+	def load_string_into_text_box():
+		text_box.insert(1.0, file_contents)
+
+	# main window
 	window = tk.Tk()
 	window.geometry()
 	window.title("TEXT EDITOR")
 	# window.iconphoto(True, tk.PhotoImage(file='path to file.png'))
 	window.config(background=COLORS["base"])
+	window.rowconfigure(0, weight=1)
+	window.columnconfigure(1, weight=1)
+
+	# buttons
+	button_frame = tk.Frame(window, background=COLORS["base"])
+	button_frame.grid(column=0, row=0, sticky="nw", padx=10, pady=10)
+
+	button_style = {
+		"font": FONT(),
+		"fg": COLORS["text"],
+		"bd": 1,
+		"bg": COLORS["mantle"],
+		"padx": 15,
+		"pady": 5,
+		"activebackground": COLORS["accent"],
+		"width": 12,
+	}
 
 	save_button = tk.Button(
-		window,
+		button_frame,
 		text="save & exit",
-		background=COLORS["crust"],
-		font=(FONT()),
-		fg=COLORS["text"],
-		bd=1,
-		bg=COLORS["mantle"],
-		padx=15,
-		pady=5,
-		command=(save_and_quit),
-		# hovered button
-		activebackground=COLORS["accent"]
+		command=save_and_quit,
+		**button_style,
 	)
 
+	paste_button = tk.Button(
+		button_frame,
+		text="paste",
+		command=paste_clipboard,
+		**button_style,
+	)
+
+	# text box
 	text_box = tk.Text(
 		window,
 		width=70,
@@ -54,9 +86,9 @@ def execute_text_editor() -> None:
 		fg=COLORS["text"],
 		insertbackground=COLORS["text"],
 	)
-	text_box.grid(column=100, row=0)
-	save_button.grid(column=0, row=0)
-	window.mainloop()
+	load_string_into_text_box()
 
-if __name__ == "__main__":
-	execute_text_editor()
+	text_box.grid(column=1, row=0, sticky="nsew")
+	save_button.grid(column=0, row=0, sticky="ew", pady=(0, 8))
+	paste_button.grid(column=0, row=1, sticky="ew")
+	window.mainloop()
