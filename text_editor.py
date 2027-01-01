@@ -98,7 +98,7 @@ def execute_text_editor(file_path: Path, file_contents: str) -> None:
 	)
 	load_string_into_text_box()
 
-	# syntax highlighting for the text box, No idea how this works
+	# syntax highlighting for the text box, No idea how this works, copied from stack overflow and gemini
 	cdg = ic.ColorDelegator()
 	cdg.prog = compile(r'\b(?P<MYGROUP>tkinter)\b|' + ic.make_pat().pattern, DOTALL)
 	cdg.idprog = compile(r'\s+(\w+)', DOTALL)
