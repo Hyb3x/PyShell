@@ -1,6 +1,9 @@
+import idlelib.colorizer as ic
+import idlelib.percolator as ip
 import tkinter as tk
 from math import floor
 from pathlib import Path
+from re import DOTALL, compile
 
 from functions import write_file_data
 
@@ -9,7 +12,14 @@ COLORS: dict[str, str] = {
 	"mantle": "#181825",
 	"base": "#1e1e2e",
 	"text": "#cdd6f4",
-	"accent": "#cba6f7"
+	"mauve": "#cba6f7",
+	"green": "#a6e3a1",
+	"peach": "#fab387",
+	"blue": "89b4fa",
+	"comments": "#9399b2",
+	"red": "f38ba8",
+	"yellow": "f9e2af",
+	"pink": "f5c2e7"
 }
 
 
@@ -58,7 +68,7 @@ def execute_text_editor(file_path: Path, file_contents: str) -> None:
 		"bg": COLORS["mantle"],
 		"padx": 15,
 		"pady": 5,
-		"activebackground": COLORS["accent"],
+		"activebackground": COLORS["mauve"],
 		"width": 12,
 	}
 
@@ -88,6 +98,21 @@ def execute_text_editor(file_path: Path, file_contents: str) -> None:
 	)
 	load_string_into_text_box()
 
+	# syntax highlighting for the text box, No idea how this works
+	cdg = ic.ColorDelegator()
+	cdg.prog = compile(r'\b(?P<MYGROUP>tkinter)\b|' + ic.make_pat().pattern, DOTALL)
+	cdg.idprog = compile(r'\s+(\w+)', DOTALL)
+
+	cdg.tagdefs['MYGROUP'] = {'foreground': '#7F7F7F', 'background': '#FFFFFF'}
+
+	# These five lines are optional. If omitted, default colours are used.
+	cdg.tagdefs['COMMENT'] = {'foreground': COLORS["comments"], 'background': COLORS["base"]}
+	cdg.tagdefs['KEYWORD'] = {'foreground': COLORS["mauve"], 'background': COLORS["base"]}
+	cdg.tagdefs['BUILTIN'] = {'foreground': COLORS["red"], 'background': COLORS["base"]}
+	cdg.tagdefs['STRING'] = {'foreground': COLORS["green"], 'background': COLORS["base"]}
+	cdg.tagdefs['DEFINITION'] = {'foreground': COLORS["mauve"], 'background': COLORS["base"]}
+
+	ip.Percolator(text_box).insertfilter(cdg)
 	text_box.grid(column=1, row=0, sticky="nsew")
 	save_button.grid(column=0, row=0, sticky="ew", pady=(0, 8))
 	paste_button.grid(column=0, row=1, sticky="ew")
