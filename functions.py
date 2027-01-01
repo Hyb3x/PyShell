@@ -21,12 +21,16 @@ def is_location_text_location(string: str|None) -> tuple[bool, str, Path|None]:
 	if "|" not in string:
 		return False, string, None
 
-	extracted_string = string.split("|", 1)
+	extracted_string: list[str] = string.split("|", 1)
 	if extracted_string[1] == "":
 		return False, "location expected after |.", None
 
-	text, location = extracted_string
-	if Path(location).is_dir():
+	text: str
+	location: Path
+	text= extracted_string[0]
+	location = Path(extracted_string[1])
+
+	if location.is_dir():
 		return False, "can only pipe into files not directories", None
 
 	location = Path(location)

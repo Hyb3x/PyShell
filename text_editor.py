@@ -27,19 +27,19 @@ def FONT(font_family: str = "Jetbrains nerd mono", font_size: int = 12, font_typ
 	return (font_family, font_size, font_type)
 
 def return_hight_and_length_as_text(multiplier: float = 1) -> str:
-	window_length = floor(1920 * multiplier)
-	window_hight = floor(1080 * multiplier)
+	window_length: float = floor(1920 * multiplier)
+	window_hight: float = floor(1080 * multiplier)
 	return f"{window_length}x{window_hight}"
 
 def execute_text_editor(file_path: Path, file_contents: str) -> None:
 	def save_and_quit():
-		current_data = text_box.get(1.0, "end-1c")
+		current_data: str = text_box.get(1.0, "end-1c")
 		write_file_data(file_path, current_data)
 		window.destroy()
 
 	def paste_clipboard():
 		try:
-			clipboard_text = window.clipboard_get()
+			clipboard_text: str = window.clipboard_get()
 		except tk.TclError:
 			return
 		text_box.insert(tk.INSERT, clipboard_text)
@@ -49,7 +49,7 @@ def execute_text_editor(file_path: Path, file_contents: str) -> None:
 		text_box.insert(1.0, file_contents)
 
 	# main window
-	window = tk.Tk()
+	window: tk.Tk = tk.Tk()
 	window.geometry()
 	window.title("TEXT EDITOR")
 	# window.iconphoto(True, tk.PhotoImage(file='path to file.png'))
@@ -58,7 +58,7 @@ def execute_text_editor(file_path: Path, file_contents: str) -> None:
 	window.columnconfigure(1, weight=1)
 
 	# buttons
-	button_frame = tk.Frame(window, background=COLORS["base"])
+	button_frame:tk.Frame = tk.Frame(window, background=COLORS["base"])
 	button_frame.grid(column=0, row=0, sticky="nw", padx=10, pady=10)
 
 	button_style = {
@@ -99,7 +99,7 @@ def execute_text_editor(file_path: Path, file_contents: str) -> None:
 	load_string_into_text_box()
 
 	# syntax highlighting for the text box, No idea how this works, copied from stack overflow and gemini
-	cdg = ic.ColorDelegator()
+	cdg: ic.ColorDelegator = ic.ColorDelegator()
 	cdg.prog = compile(r'\b(?P<MYGROUP>tkinter)\b|' + ic.make_pat().pattern, DOTALL)
 	cdg.idprog = compile(r'\s+(\w+)', DOTALL)
 

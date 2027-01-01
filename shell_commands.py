@@ -16,10 +16,10 @@ def ls(path: Path, flag: str | None) -> str:
 	show_hidden: bool = False
 	is_reversed: bool = False
 
-	# command flags if no flags (as in None type) then the check gets skipped
+	# checks if no flags passed (as in type None) then the check gets skipped
 	if isinstance(flag, str):
-		stripped_flags = flag.strip("-")
-		valid_flags = {"a", "r"}
+		stripped_flags: str = flag.strip("-")
+		valid_flags: set[str] = {"a", "r"}
 
 		if functions.is_flag_valid(valid_flags, stripped_flags):
 			return f"flag '{flag}' invalid"
@@ -28,7 +28,7 @@ def ls(path: Path, flag: str | None) -> str:
 		is_reversed = "r" in stripped_flags
 
 	# printing the contents alongside the name of the current directory at the top
-	file_tree_2D_view: str = f"Contents of {path}:\n"
+	file_tree_in_2D: str = f"Contents of {path}:\n"
 
 	for item in sorted(path.iterdir(), reverse=is_reversed):
 		# checks for hiddens
@@ -37,15 +37,15 @@ def ls(path: Path, flag: str | None) -> str:
 
 		# checks for dirs and files
 		if item.is_dir():
-			file_tree_2D_view += functions.file_or_directory_strings(item.name, True)
+			file_tree_in_2D += functions.file_or_directory_strings(item.name, True)
 			continue
-		file_tree_2D_view += functions.file_or_directory_strings(item.name)
+		file_tree_in_2D += functions.file_or_directory_strings(item.name)
 
 	# returns the entire file tree
-	return file_tree_2D_view
+	return file_tree_in_2D
 
 
-def cd(path: Path, string_of_target_path: str|None) -> Path:
+def cd(path: Path, string_of_target_path: str | None) -> Path:
 	"""changes the current directory"""
 	# check if flag is None
 	if string_of_target_path is None:
@@ -59,18 +59,21 @@ def cd(path: Path, string_of_target_path: str|None) -> Path:
 			return path
 		return path.parent
 
-	target_directory = Path(string_of_target_path)
-	target_path = Path(path / target_directory)
+	target_directory: Path = Path(string_of_target_path)
+	target_path: Path = Path(path / target_directory)
+
 	if not target_path.is_dir():
 		print(f"{target_directory} is not a valid directory. Please try again.")
 		return path
 	else:
-		return Path(target_path)
+		return target_path
 
 def touch(path: Path, file_name: str|None) -> str:
 	"""creates files at current directory, returns a string as a error or a finnished message"""
-	if not functions.is_name_valid(file_name, "file")[0]:
-		return functions.is_name_valid(file_name, "file")[1]
+	is_valid_and_error_message: tuple[bool, str] = functions.is_name_valid(file_name, "file")
+
+	if not is_valid_and_error_message[0]:
+		return is_valid_and_error_message[1]
 	else:
 		file = Path(path / str(file_name))
 		try:
@@ -82,11 +85,12 @@ def touch(path: Path, file_name: str|None) -> str:
 
 def mkdir(path: Path, directory_name: str|None) -> str:
 	"""creates a directory at current directory, returns a string as a error or a finnished message"""
+	is_valid_and_error_message: tuple[bool,str] = functions.is_name_valid(directory_name, "directory")
 
-	if not functions.is_name_valid(directory_name, "directory"):
-		return functions.is_name_valid(directory_name, "directory")[1]
+	if not is_valid_and_error_message[0]:
+		return is_valid_and_error_message[1]
 	else:
-		directory = Path(path / str(directory_name))
+		directory: Path = Path(path / str(directory_name))
 		try:
 			directory.mkdir()
 			return f"""directory '{directory_name}' created."""
@@ -105,6 +109,8 @@ def rm(path: Path, file_name: str|None) -> str:
 		return f"file '{file_name}' does not exist."
 	except PermissionError:
 		return f"file '{file_name}' is not accecible by user."
+	except IsADirectoryError:
+		return f"'{file_name}' is a directory. Try running 'rmdir'"
 
 def rmdir(path: Path, directory_name: str|None) -> str:
 	"""removes a directory at current directory, returns a string as a error or finnished message"""
@@ -124,9 +130,12 @@ def rmdir(path: Path, directory_name: str|None) -> str:
 		return f"Directory {directory_name} removed from {path}."
 
 def echo(path: Path, option: str|None) -> str:
-	is_piped_, text, location = functions.is_location_text_location(option)
+	is_piped: bool
+	text: str
+	location: Path|None
+	is_piped, text, location = functions.is_location_text_location(option) # returns bool, str, Path|None
 
-	if not is_piped_:
+	if not is_piped:
 		return text
 	else:
 		with open(path / Path(str(location)), "w") as file:
@@ -137,8 +146,8 @@ def cat(path: Path, file_name: str|None) -> str:
 	if file_name is None:
 		return "file name expected"
 
-	data = [f"     │contents of {file_name}\n"]
-	text_of_data = "─────┬───────────────────────────────────────────────────────────\n" + data[0] + "─────┼───────────────────────────────────────────────────────────"
+	data: list[str] = [f"     │contents of {file_name}\n"]
+	text_of_data: str = "─────┬───────────────────────────────────────────────────────────\n" + data[0] + "─────┼───────────────────────────────────────────────────────────"
 	try:
 		with open(path / Path(file_name), "r", encoding="utf-8") as file:
 			for line, text in enumerate(file, start=1):
@@ -156,15 +165,17 @@ def cat(path: Path, file_name: str|None) -> str:
 		return f"file '{file_name}' is not accecible by user."
 
 def editor(cwd: Path, file_name: str|None) -> str | None:
+	valid: bool
+	message: str
 	valid, message = functions.is_name_valid(file_name, "file")
 	if not valid:
 		return message
 
-	absolute_path = cwd / str(file_name)
+	absolute_path: Path = Path(cwd / str(file_name))
 
 	try:
 		with open(absolute_path, "r", encoding="utf-8") as file:
-			content = file.read()
+			content: str = file.read()
 	except FileNotFoundError:
 		return f"file '{file_name}' does not exist."
 	except PermissionError:
@@ -183,5 +194,5 @@ def whoami():
 	return getuser()
 
 def clear():
-	clear = 'cls' if name == 'nt' else 'clear'
+	clear: str = 'cls' if name == 'nt' else 'clear'
 	run(clear, shell=True, check=False)
